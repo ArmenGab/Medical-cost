@@ -14,6 +14,3 @@ def  model_response(data : PatientFeatures):
     response = round(model.predict(df)[0],2)
 
     return {"charges" : response}
-
-if __name__ == "__main__":
-    uvicorn.run("backend.main:app", host="127.0.0.1", port=8000, reload=True)
