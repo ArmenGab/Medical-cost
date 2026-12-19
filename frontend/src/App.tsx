@@ -179,7 +179,7 @@ export default function App() {
               <div className={`estimate ${currency}`} role="status">
                 {amount !== null ? <>
                   <span className="sr-only">{whole.format(amount)}</span>
-                  <Amount value={amount} currency={currency} />
+                  <Amount key={currency} value={amount} currency={currency} />
                   <span>{currency} {period}</span>
                 </> : status === 'loading' ? <LoaderCircle className="spin" aria-label={t('Расчёт', 'Calculating', 'Հաշվարկ')} />
                   : status === 'error' ? <>
