@@ -1,33 +1,53 @@
 import pandas as pd
-from sklearn.ensemble import RandomForestRegressor
+from sklearn.linear_model import Ridge
 from sklearn.model_selection import train_test_split
 from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.preprocessing import OneHotEncoder, FunctionTransformer
 from pathlib import Path
-numeric_columns = ["age","bmi","children"]
-categorical_columns = ["sex","smoker","region"]
 
-df = pd.read_csv(Path(__file__).parent.parent/"data/insurance.csv")
+df = pd.read_csv(Path(__file__).parent.parent / "data/insurance.csv")
+df = df.drop_duplicates().reset_index(drop=True)
+
+categorical_columns = ["sex", "smoker", "region"]
+
+
+def engineer_features(X):
+    X = X.copy()
+
+    smoker = X["smoker"].eq("yes").astype(int)
+
+    X["smoker_obese"] = smoker * X["bmi"].ge(30)
+    X["smoker_bmi"] = smoker * X["bmi"]
+    X["age_squared"] = X["age"] ** 2
+    X["smoker_obese_bmi"] = X["smoker_obese"] * X["bmi"]
+
+    return X
+
 
 preprocessor = ColumnTransformer([
-    ("num", StandardScaler(),numeric_columns),
-    ("categorical", OneHotEncoder(handle_unknown="ignore"),categorical_columns)])
+    ("categorical", OneHotEncoder(
+        handle_unknown="ignore",
+        sparse_output=False
+    ), categorical_columns)
+], remainder="passthrough")
 
-
-#features and target
+# Features and target
 X = df.drop(columns=["charges"])
 Y = df["charges"]
 
-#train test split
-X_train, X_test, Y_train, Y_test = train_test_split(X,Y,
-test_size=0.2,random_state=42)
+# Train-test split
+X_train, X_test, Y_train, Y_test = train_test_split(
+    X, Y, test_size=0.2, random_state=42
+)
 
-#model
+# Model
 model = Pipeline([
-    ("preprocessor",preprocessor),
-    ("model", RandomForestRegressor(n_estimators=300, min_samples_leaf=5, random_state=42))
+    ("features", FunctionTransformer(engineer_features)),
+    ("preprocessor", preprocessor),
+    ("model", Ridge(alpha=1))
 ])
-model.fit(X_train,Y_train)
+
+model.fit(X_train, Y_train)
 
 response = model.predict(X_test)
