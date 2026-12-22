@@ -5,6 +5,7 @@ from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, FunctionTransformer
 from pathlib import Path
+from model.evaluate import evaluate
 
 df = pd.read_csv(Path(__file__).parent.parent / "data/insurance.csv")
 df = df.drop_duplicates().reset_index(drop=True)
@@ -42,12 +43,12 @@ X_train, X_test, Y_train, Y_test = train_test_split(
 )
 
 # Model
-model = Pipeline([
+linear_model = Pipeline([
     ("features", FunctionTransformer(engineer_features)),
     ("preprocessor", preprocessor),
     ("model", Ridge(alpha=1))
 ])
 
-model.fit(X_train, Y_train)
+linear_model.fit(X_train, Y_train)
 
-response = model.predict(X_test)
+linear_metrics =  evaluate(linear_model.predict(X_test),Y_test)

@@ -1,6 +1,7 @@
-from fastapi import FastAPI
 from pydantic import BaseModel,Field
 from typing import Literal
+
+ModelName = Literal["Linear_regression", "Polynomial_regression"]
 
 class PatientFeatures(BaseModel):
 
@@ -10,3 +11,6 @@ class PatientFeatures(BaseModel):
     sex : Literal["male", "female"]
     smoker : Literal["yes", "no"]
     region : Literal["southeast", "southwest","northwest","northeast"]
+    model: ModelName
+
+

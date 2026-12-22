@@ -1,6 +1,6 @@
 import type { PatientFeatures, PredictionResponse } from '../types'
 
-const API_URL = import.meta.env.VITE_API_URL ?? '/api'
+export const API_URL = import.meta.env.VITE_API_URL ?? '/api'
 
 export async function predict(features: PatientFeatures): Promise<PredictionResponse> {
   const res = await fetch(`${API_URL}/predict`, {

@@ -6,10 +6,12 @@ import { predict } from './api/predict'
 import { Field } from './components/Field'
 import { Segmented } from './components/Segmented'
 import { Halo } from './components/Halo'
-import type { PatientFeatures, Region } from './types'
+import { Metrics } from './components/Metrics'
+import type { ModelName, PatientFeatures, Region } from './types'
 
 const initial: PatientFeatures = {
   age: 30, sex: 'female', bmi: 25, children: 0, smoker: 'no', region: 'northeast',
+  model: 'Linear_regression',
 }
 const regions: Region[] = ['northeast', 'northwest', 'southeast', 'southwest']
 type Language = 'ru' | 'en' | 'hy'
@@ -41,6 +43,7 @@ type Status = 'idle' | 'loading' | 'error' | number
 export default function App() {
   const [lang, setLang] = useState<Language>('ru')
   const [dark, setDark] = useState(false)
+  const [view, setView] = useState<'estimate' | 'metrics'>('estimate')
   const [currency, setCurrency] = useState<Currency>('USD')
   const rates = useRates()
   const [form, setForm] = useState(initial)
@@ -55,6 +58,15 @@ export default function App() {
   const help = t('Как это работает', 'How it works', 'Ինչպես է աշխատում')
   const sex = t('Пол', 'Sex', 'Սեռ')
   const smoking = t('Курение', 'Smoking', 'Ծխում է')
+  const model = t('Модель', 'Model', 'Մոդել')
+  const modelNames: Record<ModelName, string> = {
+    Linear_regression: t('Линейная регрессия', 'Linear regression', 'Գծային ռեգրեսիա'),
+    Polynomial_regression: t('Полиномиальная регрессия', 'Polynomial regression', 'Բազմանդամային ռեգրեսիա'),
+  }
+  const modelOptions: { value: ModelName; label: string }[] = [
+    { value: 'Linear_regression', label: t('Линейная', 'Linear', 'Գծային') },
+    { value: 'Polynomial_regression', label: t('Полиномиальная', 'Polynomial', 'Բազմանդամային') },
+  ]
   const period = monthly ? t('в месяц', 'per month', 'ամսական') : t('в год', 'per year', 'տարեկան')
   const amount = typeof status === 'number' ? status * rates[currency] / (monthly ? 12 : 1) : null
   const bmiGroup = form.bmi < 18.5 ? t('недовес', 'underweight', 'թերքաշ')
@@ -112,9 +124,13 @@ export default function App() {
             </button>
           </nav>
         </div>
-        <p>{t('Оцените годовые расходы по данным пациента', 'Estimate annual medical costs from a patient profile', 'Գնահատեք տարեկան ծախսերը՝ ըստ պացիենտի տվյալների')}</p>
+        <div className="line subtitle">
+          <p>{t('Оцените годовые расходы по данным пациента', 'Estimate annual medical costs from a patient profile', 'Գնահատեք տարեկան ծախսերը՝ ըստ պացիենտի տվյալների')}</p>
+          <Segmented name="view" label={t('Раздел', 'Section', 'Բաժին')} value={view} onChange={setView}
+            options={[{ value: 'estimate', label: t('Расчёт', 'Estimate', 'Հաշվարկ') }, { value: 'metrics', label: t('Метрики', 'Metrics', 'Չափանիշներ') }]} />
+        </div>
 
-        <div className="panels">
+        {view === 'metrics' ? <Metrics initial={form.model} names={modelNames} options={modelOptions} t={t} /> : <div className="panels">
           <form onSubmit={e => {
             e.preventDefault()
             void calculate(form)
@@ -160,6 +176,10 @@ export default function App() {
                   </select><ChevronDown />
                 </span>
               </label>
+              <div className="field wide">{model}
+                <Segmented name="model" label={model} value={form.model} onChange={v => set('model', v)}
+                  options={modelOptions} />
+              </div>
             </div>
             <button className="submit" disabled={status === 'loading'}>
               {status === 'loading' ? <LoaderCircle className="spin" /> :
@@ -195,7 +215,7 @@ export default function App() {
               ]} />
             <div className="note"><Info size={16} />{t('Расчёт носит ознакомительный характер', 'For informational purposes only', 'Հաշվարկը միայն տեղեկատվական նպատակ ունի')}</div>
           </section>
-        </div>
+        </div>}
         <footer className="line">
           <span><Database />insurance.csv · {t('1 338 записей', '1,338 records', '1 338 գրառում')}</span>
           <span className="source">
@@ -204,7 +224,7 @@ export default function App() {
             </a>
             {new Date(rates.date).toLocaleDateString(lang, { timeZone: 'UTC', dateStyle: 'medium' })}
           </span>
-          <span><Cpu />Random Forest</span>
+          {view === 'estimate' && <span><Cpu />{modelNames[form.model]}</span>}
         </footer>
       </main>
 
@@ -212,8 +232,8 @@ export default function App() {
         <div className="line"><h2>{help}</h2>
           <button aria-label={t('Закрыть', 'Close', 'Փակել')} onClick={() => dialog.current?.close()}><X /></button>
         </div>
-        <p>{t('Измените параметры пациента и нажмите «Рассчитать расходы». Модель Random Forest оценивает годовые расходы на основе данных insurance.csv.',
-          'Edit the profile and select Calculate expenses. A Random Forest model estimates annual charges using insurance.csv.', 'Փոխեք տվյալները և սեղմեք «Հաշվել ծախսերը»։ Random Forest մոդելը տարեկան ծախսերը գնահատում է insurance.csv ֆայլի տվյալների հիման վրա։')}</p>
+        <p>{t('Измените параметры пациента, выберите модель и нажмите «Рассчитать расходы». Модель оценивает годовые расходы на основе данных insurance.csv.',
+          'Edit the profile, choose a model and select Calculate expenses. The model estimates annual charges using insurance.csv.', 'Փոխեք տվյալները, ընտրեք մոդելը և սեղմեք «Հաշվել ծախսերը»։ Մոդելը տարեկան ծախսերը գնահատում է insurance.csv ֆայլի տվյալների հիման վրա։')}</p>
         <p>{t('Сумма за месяц равна годовому прогнозу, делённому на 12. Фактические расходы могут отличаться.',
           'Monthly costs are the annual estimate divided by 12. Actual costs may vary.', 'Ամսական գումարը տարեկան կանխատեսման մեկ տասներկուերորդն է։ Փաստացի ծախսերը կարող են տարբերվել։')}</p>
         <p>{t('Текущий ИМТ', 'Current BMI', 'Ընթացիկ ՄԶԻ')} · {form.bmi.toFixed(1)} ({bmiGroup})</p>

@@ -1,17 +1,29 @@
-import uvicorn
 from fastapi import FastAPI
-from backend.schema import PatientFeatures
+from backend.schema import PatientFeatures, ModelName
 import pandas as pd
-
-from model.model import model
+from model.linear_model import linear_model, linear_metrics
+from model.polynomial_regression_model import polynomial_model, polynomial_metrics
 
 app = FastAPI()
+
+metrics = {"Linear_regression": linear_metrics,
+           "Polynomial_regression": polynomial_metrics,
+}
+models ={"Linear_regression": linear_model,"Polynomial_regression": polynomial_model,}
 
 @app.post("/predict")
 def  model_response(data : PatientFeatures):
 
-    df = pd.DataFrame([data.model_dump()])
-    response = round(model.predict(df)[0],2)
-    if response < 0:
-        response = 0
-    return {"charges" : response}
+    s = data.model_dump()
+    model= s.pop("model")
+    df = pd.DataFrame([s])
+    responce = round(models[model].predict(df)[0],2)
+    return {"charges" : responce }
+
+@app.get("/model/info")
+def model_info(model : ModelName):
+    return metrics[model]
+
+@app.get("/model")
+def all_model_info():
+    return metrics
