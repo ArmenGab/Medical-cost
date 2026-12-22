@@ -1,7 +1,7 @@
 from pydantic import BaseModel,Field
 from typing import Literal
 
-ModelName = Literal["Linear_regression", "Polynomial_regression"]
+ModelName = Literal["Linear_regression", "Polynomial_regression", "Random_forest"]
 
 class PatientFeatures(BaseModel):
 

@@ -62,10 +62,12 @@ export default function App() {
   const modelNames: Record<ModelName, string> = {
     Linear_regression: t('Линейная регрессия', 'Linear regression', 'Գծային ռեգրեսիա'),
     Polynomial_regression: t('Полиномиальная регрессия', 'Polynomial regression', 'Բազմանդամային ռեգրեսիա'),
+    Random_forest: t('Случайный лес', 'Random forest', 'Պատահական անտառ'),
   }
   const modelOptions: { value: ModelName; label: string }[] = [
     { value: 'Linear_regression', label: t('Линейная', 'Linear', 'Գծային') },
     { value: 'Polynomial_regression', label: t('Полиномиальная', 'Polynomial', 'Բազմանդամային') },
+    { value: 'Random_forest', label: t('Случайный лес', 'Random forest', 'Պատահական անտառ') },
   ]
   const period = monthly ? t('в месяц', 'per month', 'ամսական') : t('в год', 'per year', 'տարեկան')
   const amount = typeof status === 'number' ? status * rates[currency] / (monthly ? 12 : 1) : null

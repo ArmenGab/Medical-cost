@@ -332,6 +332,8 @@ figure:last-child .tip { left: auto; right: 0; transform: none }
 .tip b { display: block; color: var(--ink); font-size: 15px }
 .column:hover .tip, .column:focus-visible .tip { display: block }
 .metrics-model { font-size: 14px; font-weight: 600; flex: none }
+.model, .metrics-model { container-type: inline-size }
+:is(.model, .metrics-model) label { font-size: min(1em, 3.4cqw); text-align: center; line-height: 1.2 }
 dl { margin: 0; transition: opacity .2s }
 .stale { opacity: .5 }
 dl div { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 17px 0; border-top: 1px solid var(--line) }
@@ -343,7 +345,7 @@ dd { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -.03em }
   .view { width: 100%; margin-top: 0 }
 }
 @media (max-width: 540px) {
-  .plots { gap: 12px }
+  .plots { flex-direction: column; gap: 24px }
   .metrics small { font-size: 12px }
   .value { font-size: 12px }
   .columns { min-height: 180px }
